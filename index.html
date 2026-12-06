@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M Box — System Maintenance & New M Box Coming Soon</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind Siliguri for clean Bengali & Plus Jakarta Sans / Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', 'sans-serif'],
+                        bengali: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    animation: {
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'float-delayed': 'float 10s ease-in-out 3s infinite',
+                        'pulse-glow': 'pulseGlow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 16s linear infinite',
+                        'reverse-spin': 'reverseSpin 12s linear infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'orbit': 'orbit 6s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) scale(1)' },
+                            '50%': { transform: 'translateY(-22px) scale(1.04)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+                            '50%': { opacity: '0.55', transform: 'scale(0.96)' },
+                        },
+                        reverseSpin: {
+                            '0%': { transform: 'rotate(360deg)' },
+                            '100%': { transform: 'rotate(0deg)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        orbit: {
+                            '0%': { transform: 'rotate(0deg) translateX(48px) rotate(0deg)' },
+                            '100%': { transform: 'rotate(360deg) translateX(48px) rotate(-360deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle animated grid & glassmorphism effects */
+        body {
+            background-color: #05070e;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .bg-grid-pattern {
+            background-size: 44px 44px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 80%);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .neon-border-glow {
+            position: relative;
+        }
+
+        .neon-border-glow::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.5), rgba(139, 92, 246, 0.4), rgba(16, 185, 129, 0.5));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .progress-stripes {
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.18) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.18) 50%,
+                rgba(255, 255, 255, 0.18) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 24px 24px;
+            animation: moveStripes 1.2s linear infinite;
+        }
+
+        @keyframes moveStripes {
+            0% { background-position: 0 0; }
+            100% { background-position: 24px 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Interactive Particle Canvas Background -->
+    <canvas id="particleCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Ambient Glowing Orbs -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-24 -left-24 w-80 h-80 sm:w-[480px] sm:h-[480px] bg-cyan-500/15 rounded-full blur-[110px] animate-float-slow"></div>
+        <div class="absolute top-1/2 -right-24 w-80 h-80 sm:w-[500px] sm:h-[500px] bg-violet-600/15 rounded-full blur-[120px] animate-float-delayed"></div>
+        <div class="absolute -bottom-32 left-1/3 w-72 h-72 sm:w-[420px] sm:h-[420px] bg-emerald-500/10 rounded-full blur-[100px] animate-float-slow"></div>
+        <div class="absolute inset-0 bg-grid-pattern"></div>
+    </div>
+
+    <!-- Top Navigation / Language Switcher -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-violet-600 to-emerald-500 p-[1.5px] shadow-lg shadow-cyan-500/20">
+                <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+                    <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+            </div>
+            <div>
+                <span class="font-bold tracking-tight text-lg text-white">M BOX <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-violet-400">NEXT</span></span>
+                <span class="block text-[11px] uppercase tracking-widest text-slate-400">System Status Portal</span>
+            </div>
+        </div>
+
+        <!-- Language Toggle Pill -->
+        <div class="flex items-center bg-slate-900/80 border border-slate-800 rounded-full p-1 backdrop-blur-md">
+            <button id="btn-bn" onclick="setLanguage('bn')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md">
+                বাংলা
+            </button>
+            <button id="btn-en" onclick="setLanguage('en')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 text-slate-400 hover:text-white">
+                English
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Center Content -->
+    <main class="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 my-8 sm:my-12">
+        <div class="glass-card neon-border-glow rounded-3xl p-6 sm:p-10 md:p-12 text-center transition-all duration-500">
+            
+            <!-- Pulsing Status Badge -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-medium mb-7 shadow-inner">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                </span>
+                <span data-i18n="badge">সিস্টেম নোটিশ • মেইনটেন্যান্স কাজ চলছে</span>
+            </div>
+
+            <!-- Futuristic Animated 3D-Style Core Graphic -->
+            <div class="relative w-32 h-32 sm:w-36 sm:h-36 mx-auto mb-8 flex items-center justify-center">
+                <!-- Outer Rotating Ring -->
+                <div class="absolute inset-0 rounded-full border-2 border-dashed border-cyan-500/30 animate-spin-slow"></div>
+                <!-- Inner Counter-Rotating Ring -->
+                <div class="absolute inset-3 rounded-full border border-violet-500/40 animate-reverse-spin"></div>
+                <!-- Glowing Core Backdrop -->
+                <div class="absolute inset-6 rounded-full bg-gradient-to-tr from-cyan-500/25 via-violet-500/25 to-emerald-500/25 blur-md animate-pulse-glow"></div>
+                
+                <!-- Orbiting Particle Dot -->
+                <div class="absolute w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399] animate-orbit"></div>
+
+                <!-- Central Futuristic Server / AI Core SVG -->
+                <div class="relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-900/90 border border-white/15 flex items-center justify-center shadow-2xl">
+                    <svg class="w-9 h-9 sm:w-11 sm:h-11 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5z" class="text-cyan-400" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 17l10 5 10-5" class="text-emerald-400" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 12l10 5 10-5" class="text-violet-400" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Main Headline -->
+            <h1 data-i18n="headline" class="text-2xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight leading-tight mb-4 text-white">
+                <span class="text-rose-400">M Box</span> অ্যাপটি স্থায়ীভাবে বন্ধ হয়ে গেছে
+            </h1>
+
+            <!-- Prominent Glowing "New M Box Coming Soon" Banner -->
+            <div class="my-6 inline-block relative group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-500 rounded-2xl blur opacity-45 group-hover:opacity-75 transition duration-500 animate-pulse"></div>
+                <div class="relative px-6 py-3 rounded-2xl bg-slate-950/90 border border-cyan-400/40 shadow-xl">
+                    <span class="text-lg sm:text-2xl font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-emerald-300">
+                        ✨ New M Box Coming Soon ✨
+                    </span>
+                </div>
+            </div>
+
+            <!-- Detailed Description -->
+            <p data-i18n="description" class="text-slate-300/90 text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-8">
+                আমাদের পুরনো <strong>M Box</strong> অ্যাপটি স্থায়ীভাবে বন্ধ (Permanently Off) করা হয়েছে। আপনাদের আরও উন্নত ও আধুনিক অভিজ্ঞতা দিতে বর্তমানে আমাদের ডেভেলপার টিম নতুন প্রজন্মের <strong>New M Box</strong> অ্যাপ তৈরির মেইনটেন্যান্স ও আপগ্রেড কাজ করছে।
+            </p>
+
+            <!-- Status Cards Grid (Old App vs New App) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left mb-8">
+                <!-- Discontinued Card -->
+                <div class="rounded-2xl bg-rose-950/20 border border-rose-500/25 p-4 flex items-start gap-3.5 transition-transform duration-300 hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 data-i18n="oldTitle" class="font-bold text-rose-300 text-sm sm:text-base">M Box (পুরনো অ্যাপ)</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-rose-500/20 text-rose-300">OFF</span>
+                        </div>
+                        <p data-i18n="oldDesc" class="text-xs sm:text-sm text-slate-400 mt-1">সার্ভার ও সকল কার্যক্রম স্থায়ীভাবে বন্ধ করা হয়েছে।</p>
+                    </div>
+                </div>
+
+                <!-- Upcoming App Card -->
+                <div class="rounded-2xl bg-emerald-950/20 border border-emerald-500/25 p-4 flex items-start gap-3.5 transition-transform duration-300 hover:-translate-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5 text-emerald-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 data-i18n="newTitle" class="font-bold text-emerald-300 text-sm sm:text-base">New M Box</h3>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/20 text-emerald-300">SOON</span>
+                        </div>
+                        <p data-i18n="newDesc" class="text-xs sm:text-sm text-slate-400 mt-1">মেইনটেন্যান্স ও ডেভেলপমেন্ট কাজ দ্রুতগতিতে চলছে।</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Animated Migration Progress Bar -->
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5 mb-8">
+                <div class="flex items-center justify-between text-xs sm:text-sm mb-2.5">
+                    <span data-i18n="progressLabel" class="font-semibold text-slate-300 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-cyan-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        New M Box বিল্ডিং ও মেইনটেন্যান্স প্রগ্রেস
+                    </span>
+                    <span id="progressPercent" class="font-bold text-cyan-400">0%</span>
+                </div>
+                <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                    <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 via-violet-500 to-emerald-400 progress-stripes transition-all duration-1000 ease-out" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-500 mt-2">
+                    <span data-i18n="step1">✓ M Box বন্ধ সম্পন্ন</span>
+                    <span data-i18n="step2" class="text-cyan-400/90 font-medium">● সার্ভার ও নতুন অ্যাপ আপগ্রেড চলছে</span>
+                    <span data-i18n="step3">রিলিজ শীঘ্রই</span>
+                </div>
+            </div>
+
+            <!-- Telegram Channel Call-To-Action Box -->
+            <div class="rounded-2xl bg-gradient-to-br from-sky-950/40 via-slate-900/70 to-cyan-950/40 border border-sky-500/30 p-5 sm:p-6 shadow-lg">
+                <p data-i18n="telegramDesc" class="text-slate-200 text-sm sm:text-base font-medium mb-4">
+                    নতুন অ্যাপের সকল আপডেট ও রিলিজের খবর সবার আগে পেতে আমাদের টেলিগ্রাম চ্যানেলে জয়েন করুন:
+                </p>
+                <a 
+                    href="https://t.me/mrghost_121" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    class="group relative inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 active:scale-[0.98] transition-all duration-300 shadow-[0_0_25px_rgba(14,165,233,0.4)] hover:shadow-[0_0_35px_rgba(14,165,233,0.65)]"
+                >
+                    <!-- Telegram Paper Plane Icon -->
+                    <svg class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                    </svg>
+                    <span data-i18n="telegramBtn">টেলিগ্রাম চ্যানেলে জয়েন করুন</span>
+                    <span class="text-xs font-normal opacity-85 bg-black/20 px-2 py-0.5 rounded-md">@mrghost_121</span>
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-6 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p data-i18n="footerText">© 2026 M Box Team. সর্বস্বত্ব সংরক্ষিত।</p>
+        <div class="flex items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 text-slate-400">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span> M Box: Offline
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> New M Box: Maintenance
+            </span>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. Bilingual Content Dictionary (Bengali & English) ---
+        const translations = {
+            bn: {
+                badge: 'সিস্টেম নোটিশ • মেইনটেন্যান্স কাজ চলছে',
+                headline: '<span class="text-rose-400">M Box</span> অ্যাপটি স্থায়ীভাবে বন্ধ হয়ে গেছে',
+                description: 'আমাদের পুরনো <strong>M Box</strong> অ্যাপটি স্থায়ীভাবে বন্ধ (Permanently Off) করা হয়েছে। আপনাদের আরও উন্নত ও আধুনিক অভিজ্ঞতা দিতে বর্তমানে আমাদের ডেভেলপার টিম নতুন প্রজন্মের <strong>New M Box</strong> অ্যাপ তৈরির মেইনটেন্যান্স ও আপগ্রেড কাজ করছে।',
+                oldTitle: 'M Box (পুরনো অ্যাপ)',
+                oldDesc: 'সার্ভার ও সকল কার্যক্রম স্থায়ীভাবে বন্ধ করা হয়েছে।',
+                newTitle: 'New M Box',
+                newDesc: 'মেইনটেন্যান্স ও ডেভেলপমেন্ট কাজ দ্রুতগতিতে চলছে।',
+                progressLabel: 'New M Box বিল্ডিং ও মেইনটেন্যান্স প্রগ্রেস',
+                step1: '✓ M Box বন্ধ সম্পন্ন',
+                step2: '● সার্ভার ও নতুন অ্যাপ আপগ্রেড চলছে',
+                step3: 'রিলিজ শীঘ্রই',
+                telegramDesc: 'নতুন অ্যাপের সকল আপডেট ও রিলিজের খবর সবার আগে পেতে আমাদের টেলিগ্রাম চ্যানেলে জয়েন করুন:',
+                telegramBtn: 'টেলিগ্রাম চ্যানেলে জয়েন করুন',
+                footerText: '© 2026 M Box Team. সর্বস্বত্ব সংরক্ষিত।'
+            },
+            en: {
+                badge: 'SYSTEM NOTICE • MAINTENANCE UNDERWAY',
+                headline: '<span class="text-rose-400">M Box</span> App is Permanently Discontinued',
+                description: 'Our legacy <strong>M Box</strong> application has been permanently shut down. Our engineering team is currently undergoing system maintenance and building an all-new, faster, and smarter <strong>New M Box</strong> app experience for you.',
+                oldTitle: 'M Box (Legacy App)',
+                oldDesc: 'All servers and services have been permanently turned off.',
+                newTitle: 'New M Box',
+                newDesc: 'System maintenance & active development in progress.',
+                progressLabel: 'New M Box Build & Maintenance Progress',
+                step1: '✓ M Box Shutdown',
+                step2: '● System Upgrade Active',
+                step3: 'Launching Soon',
+                telegramDesc: 'Join our official Telegram channel to get all latest updates and release news:',
+                telegramBtn: 'Join Telegram Channel',
+                footerText: '© 2026 M Box Team. All rights reserved.'
+            }
+        };
+
+        let currentLang = 'bn';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const data = translations[lang];
+
+            // Update button active styles
+            const btnBn = document.getElementById('btn-bn');
+            const btnEn = document.getElementById('btn-en');
+            if (lang === 'bn') {
+                btnBn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md';
+                btnEn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 text-slate-400 hover:text-white';
+            } else {
+                btnEn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 bg-gradient-to-r from-cyan-500 to-violet-600 text-white shadow-md';
+                btnBn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 text-slate-400 hover:text-white';
+            }
+
+            // Update all elements with data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key]) {
+                    if (key === 'progressLabel') {
+                        const svg = el.querySelector('svg').outerHTML;
+                        el.innerHTML = svg + ' ' + data[key];
+                    } else {
+                        el.innerHTML = data[key];
+                    }
+                }
+            });
+        }
+
+        // --- 2. Smooth Progress Bar Counter Animation ---
+        function animateProgressBar() {
+            const targetPercent = 78;
+            const bar = document.getElementById('progressBar');
+            const text = document.getElementById('progressPercent');
+            let current = 0;
+
+            setTimeout(() => {
+                bar.style.width = targetPercent + '%';
+                const interval = setInterval(() => {
+                    if (current >= targetPercent) {
+                        clearInterval(interval);
+                    } else {
+                        current++;
+                        text.textContent = current + '%';
+                    }
+                }, 18);
+            }, 300);
+        }
+
+        // --- 3. Subtle Interactive Particle Constellation Canvas ---
+            // Update input placeholder
+            document.getElementById('emailInput').placeholder = data.notifyPlaceholder;
+        }
+
+        // --- 2. Smooth Progress Bar Counter Animation ---
+        function animateProgressBar() {
+            const targetPercent = 78;
+            const bar = document.getElementById('progressBar');
+            const text = document.getElementById('progressPercent');
+            let current = 0;
+
+            setTimeout(() => {
+                bar.style.width = targetPercent + '%';
+                const interval = setInterval(() => {
+                    if (current >= targetPercent) {
+                        clearInterval(interval);
+                    } else {
+                        current++;
+                        text.textContent = current + '%';
+                    }
+                }, 18);
+            }, 300);
+        }
+
+        // --- 3. Interactive Toast Notification ---
+        let toastTimeout;
+        function handleNotify(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('emailInput');
+            if (!emailInput.value.trim()) return;
+
+            const data = translations[currentLang];
+            document.getElementById('toastTitle').textContent = data.toastTitle;
+            document.getElementById('toastMessage').textContent = data.toastMsg;
+
+            const toast = document.getElementById('toastBox');
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            
+            emailInput.value = '';
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }, 4500);
+        }
+
+        // --- 4. Subtle Interactive Particle Constellation Canvas ---
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.6;
+                this.speedX = (Math.random() - 0.5) * 0.45;
+                this.speedY = (Math.random() - 0.5) * 0.45;
+                const colors = ['rgba(34, 211, 238, 0.45)', 'rgba(167, 139, 250, 0.45)', 'rgba(52, 211, 153, 0.4)'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor((canvas.width * canvas.height) / 18000), 65);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+
+                // Connect nearby particles with subtle lines
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(148, 163, 184, ${0.12 - dist / 1000})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // Initialize on Window Load
+        window.onload = function() {
+            resizeCanvas();
+            initParticles();
+            animateParticles();
+            animateProgressBar();
+        };
+    </script>
+</body>
+</html>
