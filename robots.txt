@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mboxofficial.vercel.app/sitemap.xml
